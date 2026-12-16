@@ -532,3 +532,13 @@ func TestComposeEnvelopeDerivesPerformative(t *testing.T) {
 		t.Errorf("basename = %s", filepath.Base(ce.EnvelopePath))
 	}
 }
+
+func TestDriftCheckRejectsAliasedIdentity(t *testing.T) {
+	root := t.TempDir()
+	if _, err := Propose(ProposeInput{ProjectRoot: root, ChangeID: "mixed", Maker: "nashu", Checker: "kupo"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := DriftCheck(DriftCheckInput{ProjectRoot: root, ChangeID: "mixed", Checker: "vigil"}); err == nil {
+		t.Fatal("allowed self verification via alias")
+	}
+}

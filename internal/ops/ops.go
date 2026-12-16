@@ -595,7 +595,7 @@ func DriftCheck(in DriftCheckInput) (*DriftCheckOutput, error) {
 		return nil, err
 	}
 	// Identity rule (ESL §5.1/§6.4): the checker MUST be distinct from the maker.
-	if in.Checker == c.Maker {
+	if conformance.Actor(in.Checker) == conformance.Actor(c.Maker) {
 		return nil, fmt.Errorf("drift_check checker (%q) must be distinct from maker (%q)", in.Checker, c.Maker)
 	}
 
@@ -629,6 +629,8 @@ func DriftCheck(in DriftCheckInput) (*DriftCheckOutput, error) {
 
 // ArchiveInput snapshots the folder + composes the promotion-intent envelope.
 type ArchiveInput struct {
+	// True only for a verified rename-compatible run.
+	CanonicalIDs            bool   `json:"canonical_ids,omitempty"`
 	ProjectRoot             string `json:"project_root,omitempty"`
 	ChangeID                string `json:"change_id"`
 	Date                    string `json:"date,omitempty"`
@@ -649,7 +651,7 @@ func Archive(in ArchiveInput) (*ArchiveOutput, error) {
 		return nil, fmt.Errorf("change_id is required")
 	}
 	dir := changeDirFor(in.ProjectRoot, in.ChangeID)
-	res, err := archive.Archive(dir, in.Date, in.EnvelopeVersionOverride)
+	res, err := archive.ArchiveWithIDs(dir, in.Date, in.EnvelopeVersionOverride, in.CanonicalIDs)
 	if err != nil {
 		return nil, err
 	}

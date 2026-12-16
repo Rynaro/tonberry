@@ -174,3 +174,48 @@ func TestParityAgainstBashOracle(t *testing.T) {
 	}
 	t.Logf("parity compared %d fixture×mode combinations", checked)
 }
+
+func TestAliasesPreserveSeparation(t *testing.T) {
+	root := repoRoot(t)
+	for _, pair := range [][2]string{{"atlas", "locke"}, {"forge", "ignis"}, {"idg", "orran"}, {"vigil", "nashu"}} {
+		for i, maker := range pair {
+			alias := pair[1-i]
+			for _, test := range []struct {
+				scope, checker, sender, ise string
+				exit                        int
+			}{
+				{"manifest", alias, "vivi", "vivi", 3},
+				{"envelope", "vivi", alias, "vivi", 3},
+				{"advisory", "vivi", "vivi", alias, 0},
+			} {
+				t.Run(maker+"/"+test.scope, func(t *testing.T) {
+					dir := t.TempDir()
+					write := func(name string, data any) {
+						payload, err := json.Marshal(data)
+						if err != nil {
+							t.Fatal(err)
+						}
+						if err := os.WriteFile(filepath.Join(dir, name), payload, 0o600); err != nil {
+							t.Fatal(err)
+						}
+					}
+					write("change.json", map[string]any{"esl_version": "1.1", "change_id": "alias", "status": "verified", "tier": "trivial", "maker": maker, "checker": test.checker, "acceptance_checks": []any{map[string]string{"id": "AC-1"}}, "spec_ref": nil})
+					write("verify.envelope.json", map[string]any{"from": map[string]string{"eidolon": test.sender}, "performative": "INFORM", "ise": map[string]any{"verification": map[string]any{"checker": test.ise, "fresh_context": true, "transcript_access": "none"}}})
+					r := Check(dir, Mode("block"))
+					got := setKey(goPairs(r.Results))
+					expected := "C4|fail"
+					if test.exit == 0 {
+						expected = "C8|fail"
+					}
+					if r.ExitCode != test.exit || !strings.Contains(got, expected) {
+						t.Fatalf("exit %d, checks %s", r.ExitCode, got)
+					}
+					key, code, ok := runBashOracle(t, root, dir, "block")
+					if (!ok && requireParity()) || (ok && (key != got || code != test.exit)) {
+						t.Fatalf("parity: %s exit %d vs %s", key, code, got)
+					}
+				})
+			}
+		}
+	}
+}

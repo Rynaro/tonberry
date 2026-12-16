@@ -140,3 +140,23 @@ func TestArchiveMovesNotCopies(t *testing.T) {
 		t.Errorf("moved manifest status = %q, want archived", sc.Status)
 	}
 }
+
+func TestArchiveSenderCompatibility(t *testing.T) {
+	for canonical, want := range map[bool]string{true: "orran", false: "idg"} {
+		root := t.TempDir()
+		dir := filepath.Join(root, ".spectra", "changes", "arch-me")
+		writeVerifiedChange(t, dir, true)
+		result, err := ArchiveWithIDs(dir, "2026-06-25", "", canonical)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := os.ReadFile(result.PromotionEnvelopePath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var out struct{ From struct{ Eidolon string } }
+		if err := json.Unmarshal(data, &out); err != nil || out.From.Eidolon != want {
+			t.Fatalf("promotion: %s, %v", data, err)
+		}
+	}
+}

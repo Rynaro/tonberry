@@ -505,6 +505,7 @@ func opDriftCheck(f flagMap) (any, error) {
 
 func opArchive(f flagMap) (any, error) {
 	return ops.Archive(ops.ArchiveInput{
+		CanonicalIDs:            f.boolean("canonical_ids"),
 		ProjectRoot:             f.str("project_root"),
 		ChangeID:                f.str("change_id"),
 		Date:                    f.str("date"),

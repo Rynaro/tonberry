@@ -145,7 +145,7 @@ tonberry serve
 # evaluate-only. propose --has_code persists the §3.2 hint; transition then reads it.
 # propose --memory_preflight_ran + --memory_preflight_records (given together) persist
 # the OPTIONAL v1.1 recall-before-authoring record (§2.6).
-tonberry propose      --change_id add-flag --maker vivi --spec_ref spec.md --checker vigil --has_code \
+tonberry propose      --change_id add-flag --maker vivi --spec_ref spec.md --checker nashu --has_code \
                       --memory_preflight_ran --memory_preflight_records 2
 tonberry right_size   --change_id add-flag --files_touched 1 --rubric_score 5 --tradeoff_present false
 tonberry transition   --change_id add-flag --to_status in_progress      # reads has_code from the manifest; persists
@@ -255,3 +255,12 @@ in the tree.
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+### Actor names
+
+Maker and checker comparisons in verification and drift checks treat each pair
+as the same actor (`atlas/locke`, `idg/orran`, `forge/ignis`, `vigil/nashu`).
+Existing records retain their original spelling. Set `canonical_ids` to true
+on archive (`--canonical_ids` on the CLI) only after verifying compatible
+package and receiver versions. It selects `orran` for the promotion sender.
+Older or unknown peers continue to receive `idg`.
