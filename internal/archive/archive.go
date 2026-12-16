@@ -49,6 +49,12 @@ type Result struct {
 // .spectra/changes/archive/<date>-<change_id>/ — keeping everything under
 // .spectra/ (ESL §9.2 "MUST NOT introduce a new top-level consumer directory").
 func Archive(changeDir, date string, envVersionOverride string) (*Result, error) {
+	return ArchiveWithIDs(changeDir, date, envVersionOverride, false)
+}
+
+// ArchiveWithIDs emits the legacy sender unless the orchestrator verified support
+// for current actor IDs in the participating package and receiver versions.
+func ArchiveWithIDs(changeDir, date, envVersionOverride string, canonicalIDs bool) (*Result, error) {
 	c, err := manifest.Read(changeDir)
 	if err != nil {
 		return nil, err
@@ -99,7 +105,11 @@ func Archive(changeDir, date string, envVersionOverride string) (*Result, error)
 	if c.SpecRef != nil {
 		specRef = *c.SpecRef
 	}
-	env, err := envelope.Compose("INFORM", "idg", "orchestrator", envelope.Options{
+	sender := "idg"
+	if canonicalIDs {
+		sender = "orran"
+	}
+	env, err := envelope.Compose("INFORM", sender, "orchestrator", envelope.Options{
 		EnvelopeVersionOverride: envVersionOverride,
 		Objective:               fmt.Sprintf("INFORM(promotion): archived change %q ready for CRYSTALIUM Semantic promotion.", c.ChangeID),
 		ContextDelta: map[string]interface{}{

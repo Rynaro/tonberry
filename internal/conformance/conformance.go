@@ -31,6 +31,22 @@ import (
 	"strings"
 )
 
+// Actor compares only the four wire aliases. Preserve original evidence in findings.
+func Actor(name string) string {
+	switch name {
+	case "atlas":
+		return "locke"
+	case "idg":
+		return "orran"
+	case "forge":
+		return "ignis"
+	case "vigil":
+		return "nashu"
+	default:
+		return name
+	}
+}
+
 // CheckerVersion mirrors ESL_CHECKER_VERSION in esl-conformance.sh.
 const CheckerVersion = "1.1.0"
 
@@ -242,7 +258,7 @@ func Check(targetAbs string, mode Mode) Report {
 	// -- Check 4: maker != checker when status in {verified, archived} ------- //
 	if changeOK {
 		if mStatus == "verified" || mStatus == "archived" {
-			if mMaker == mChecker {
+			if Actor(mMaker) == Actor(mChecker) {
 				rec.record("C4", "MUST", "fail", "maker_distinct_from_checker",
 					fmt.Sprintf("maker == checker ('%s') at status=%s", mMaker, mStatus))
 			} else {
@@ -256,7 +272,7 @@ func Check(targetAbs string, mode Mode) Report {
 						}
 					}
 				}
-				if verifyAuthor != "" && verifyAuthor == mMaker {
+				if verifyAuthor != "" && Actor(verifyAuthor) == Actor(mMaker) {
 					rec.record("C4", "MUST", "fail", "maker_distinct_from_checker",
 						fmt.Sprintf("verify envelope from.eidolon == maker ('%s')", mMaker))
 				} else {
@@ -385,7 +401,7 @@ func Check(targetAbs string, mode Mode) Report {
 						}
 						if checker == "" {
 							issues = append(issues, "checker missing")
-						} else if checker == mMaker {
+						} else if Actor(checker) == Actor(mMaker) {
 							issues = append(issues, fmt.Sprintf("checker==maker('%s')", mMaker))
 						}
 

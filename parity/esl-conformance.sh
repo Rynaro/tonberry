@@ -206,13 +206,24 @@ if [ "$CHANGE_JSON_OK" -eq 1 ]; then
   esac
 fi
 
+# Compare logical actors while reporting the original spellings as evidence.
+esl_actor() {
+  case "$1" in
+    atlas) echo locke ;;
+    idg) echo orran ;;
+    forge) echo ignis ;;
+    vigil) echo nashu ;;
+    *) printf '%s\n' "$1" ;;
+  esac
+}
+
 # -- Check 4: maker != checker when status in {verified, archived} ---------- #
 
 if [ "$CHANGE_JSON_OK" -eq 1 ]; then
   case "$M_STATUS" in
     verified|archived)
       # Manifest-level inequality.
-      if [ "$M_MAKER" = "$M_CHECKER" ]; then
+      if [ "$(esl_actor "$M_MAKER")" = "$(esl_actor "$M_CHECKER")" ]; then
         esl_record "C4" "MUST" "fail" "maker_distinct_from_checker" \
           "maker == checker ('$M_MAKER') at status=$M_STATUS"
       else
@@ -221,7 +232,7 @@ if [ "$CHANGE_JSON_OK" -eq 1 ]; then
         if [ -f "$TARGET_ABS/verify.envelope.json" ]; then
           VERIFY_AUTHOR="$(jget '.from.eidolon' "$TARGET_ABS/verify.envelope.json")"
         fi
-        if [ -n "$VERIFY_AUTHOR" ] && [ "$VERIFY_AUTHOR" = "$M_MAKER" ]; then
+        if [ -n "$VERIFY_AUTHOR" ] && [ "$(esl_actor "$VERIFY_AUTHOR")" = "$(esl_actor "$M_MAKER")" ]; then
           esl_record "C4" "MUST" "fail" "maker_distinct_from_checker" \
             "verify envelope from.eidolon == maker ('$M_MAKER')"
         else
@@ -355,7 +366,7 @@ if [ "$CHANGE_JSON_OK" -eq 1 ] && [ -f "$VERIFY_ENVELOPE" ]; then
           esac
           if [ -z "$ISE_CHECKER" ]; then
             C8_ISSUES="${C8_ISSUES}checker missing "
-          elif [ "$ISE_CHECKER" = "$M_MAKER" ]; then
+          elif [ "$(esl_actor "$ISE_CHECKER")" = "$(esl_actor "$M_MAKER")" ]; then
             C8_ISSUES="${C8_ISSUES}checker==maker('$M_MAKER') "
           fi
 
