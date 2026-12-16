@@ -3,6 +3,16 @@
 All notable changes to **tonberry** are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/); this project uses SemVer.
 
+## [0.5.4] — 2026-12-16
+
+### Changed
+
+- Maker and checker comparisons recognize Locke (ATLAS), Orran (IDG),
+  Ignis (FORGE) and Nashu (VIGIL) under either name. Verification and drift
+  checks retain their existing rules.
+- Archive callers can select `orran` as the promotion sender with
+  `canonical_ids` for compatible releases. The default remains `idg`.
+
 ## [0.5.3] — 2026-07-17
 
 **C2a failure-detail diagnostic for a non-canonical `stage` field (`tonberry#9`).**
